@@ -17,6 +17,7 @@ function PortfolioCard({ prod }: { prod: any }) {
   }, [prod]);
 
   const [imgIdx, setImgIdx] = useState(0);
+  const [failedIndices, setFailedIndices] = useState<Record<number, boolean>>({});
 
   const handlePrev = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -35,13 +36,25 @@ function PortfolioCard({ prod }: { prod: any }) {
       href={`/product/${prod.slug}`}
       className="group relative rounded-card overflow-hidden bg-card border border-card-border shadow-soft antigravity-card block h-64"
     >
-      <Image
-        src={images[imgIdx] || images[0]}
-        alt={prod.title}
-        fill
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-        className="object-cover transition-transform duration-700 group-hover:scale-105"
-      />
+      {images.map((imgUrl: string, idx: number) => (
+        <Image
+          key={`${imgUrl}-${idx}`}
+          src={failedIndices[idx] ? "/logo-icon.jpg" : imgUrl}
+          alt={prod.title}
+          fill
+          loading="eager"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          onError={() =>
+            setFailedIndices((prev) =>
+              prev[idx] ? prev : { ...prev, [idx]: true }
+            )
+          }
+          aria-hidden={idx !== imgIdx}
+          className={`object-cover transition-all duration-700 group-hover:scale-105 ${
+            idx === imgIdx ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        />
+      ))}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />
 
       {images.length > 1 && (
