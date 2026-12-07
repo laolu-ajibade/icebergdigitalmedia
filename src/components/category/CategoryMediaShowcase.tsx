@@ -134,6 +134,10 @@ export function CategoryMediaShowcase({
     setIsMuted(videoEl.muted);
   };
 
+  const markImageFailed = (idx: number) => {
+    setFailedImages((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+  };
+
   const activeSlide = slides[activeIndex] || slides[0];
 
   return (
@@ -144,7 +148,7 @@ export function CategoryMediaShowcase({
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative w-full h-64 sm:h-80 md:h-[420px] rounded-theme overflow-hidden bg-canvas-soft select-none"
+        className="relative w-full h-72 sm:h-96 md:h-[440px] rounded-theme overflow-hidden bg-canvas-soft select-none"
       >
         {slides.map((slide, idx) => {
           const isActive = idx === activeIndex;
@@ -157,11 +161,7 @@ export function CategoryMediaShowcase({
                 fill
                 loading="eager"
                 sizes="(max-width: 768px) 100vw, 1200px"
-                onError={() =>
-                  setFailedImages((prev) =>
-                    prev[idx] ? prev : { ...prev, [idx]: true }
-                  )
-                }
+                onError={() => markImageFailed(idx)}
                 aria-hidden={!isActive}
                 className={`object-cover transition-opacity duration-300 motion-reduce:transition-none ${
                   isActive ? "opacity-100 z-0" : "opacity-0 pointer-events-none z-0"
@@ -288,6 +288,19 @@ export function CategoryMediaShowcase({
           );
         })}
 
+        {activeSlide.type === "video" && activeSlide.source.kind !== "direct" && (
+          <a
+            href={activeSlide.source.originalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open original video"
+            aria-label="Open original video"
+            className="absolute top-3 right-3 z-20 min-w-[44px] min-h-[44px] rounded-button bg-ink/75 hover:bg-ink text-white backdrop-blur-sm flex items-center justify-center transition-colors"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </a>
+        )}
+
         {slides.length > 1 && (
           <>
             <button
@@ -328,7 +341,7 @@ export function CategoryMediaShowcase({
                     : `Show ${title} image ${idx + 1}`
                 }
                 aria-pressed={isSelected}
-                className={`relative w-20 h-16 sm:w-24 sm:h-16 rounded-theme overflow-hidden border-2 shrink-0 transition-all motion-reduce:transition-none cursor-pointer bg-canvas-soft flex items-center justify-center ${
+                className={`relative w-16 h-14 sm:w-24 sm:h-16 rounded-theme overflow-hidden border-2 shrink-0 transition-all motion-reduce:transition-none cursor-pointer bg-canvas-soft flex items-center justify-center ${
                   isSelected
                     ? "border-primary shadow-soft opacity-100"
                     : "border-border/70 opacity-70 hover:opacity-100"
@@ -341,6 +354,7 @@ export function CategoryMediaShowcase({
                     fill
                     loading="eager"
                     sizes="96px"
+                    onError={() => markImageFailed(idx)}
                     className="object-cover"
                   />
                 ) : (
@@ -352,20 +366,6 @@ export function CategoryMediaShowcase({
               </button>
             );
           })}
-        </div>
-      )}
-
-      {activeSlide.type === "video" && activeSlide.source.kind !== "direct" && (
-        <div className="flex justify-end">
-          <a
-            href={activeSlide.source.originalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary hover:underline"
-          >
-            <span>Open original video</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
         </div>
       )}
     </section>
