@@ -14,8 +14,15 @@ const ALLOWED_IMAGE_TYPES = new Map<string, string>([
   ["image/avif", "avif"],
 ]);
 
+const ALLOWED_VIDEO_TYPES = new Map<string, string>([
+  ["video/mp4", "mp4"],
+  ["video/webm", "webm"],
+  ["video/quicktime", "mov"],
+]);
+
 const MAX_PUBLIC_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 const MAX_ADMIN_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
+const MAX_ADMIN_VIDEO_BYTES = 15 * 1024 * 1024; // 15 MB
 const PUBLIC_UPLOAD_MAX_PER_WINDOW = 20;
 const PUBLIC_UPLOAD_WINDOW_MS = 15 * 60 * 1000;
 
@@ -79,15 +86,27 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "No file provided in form data." }, { status: 400 });
       }
 
-      const ext = ALLOWED_IMAGE_TYPES.get(file.type.toLowerCase());
+      const mimeType = file.type.toLowerCase();
+      const imageExt = ALLOWED_IMAGE_TYPES.get(mimeType);
+      const videoExt = !isPublicLogoUpload ? ALLOWED_VIDEO_TYPES.get(mimeType) : undefined;
+      const ext = imageExt || videoExt;
+
       if (!ext) {
         return NextResponse.json(
-          { error: "Unsupported file type. Only PNG, JPEG, WebP, GIF, and AVIF images are allowed." },
+          {
+            error: isPublicLogoUpload
+              ? "Unsupported file type. Only PNG, JPEG, WebP, GIF, and AVIF images are allowed."
+              : "Unsupported file type. Only PNG, JPEG, WebP, GIF, AVIF images or MP4, WebM, MOV videos are allowed.",
+          },
           { status: 400 }
         );
       }
 
-      const maxBytes = isPublicLogoUpload ? MAX_PUBLIC_UPLOAD_BYTES : MAX_ADMIN_UPLOAD_BYTES;
+      const maxBytes = isPublicLogoUpload
+        ? MAX_PUBLIC_UPLOAD_BYTES
+        : videoExt
+          ? MAX_ADMIN_VIDEO_BYTES
+          : MAX_ADMIN_UPLOAD_BYTES;
       if (file.size > maxBytes) {
         return NextResponse.json(
           { error: `File exceeds maximum allowed size (${Math.round(maxBytes / (1024 * 1024))} MB).` },

@@ -147,6 +147,8 @@ interface R2MultiImageUploadProps {
   label?: string;
   folder?: string;
   showPrimaryBadge?: boolean;
+  maxImages?: number;
+  onSelectPrimary?: () => void;
 }
 
 export function R2MultiImageUpload({
@@ -155,6 +157,8 @@ export function R2MultiImageUpload({
   label = "Images",
   folder = "products",
   showPrimaryBadge = false,
+  maxImages,
+  onSelectPrimary,
 }: R2MultiImageUploadProps) {
   const [linkInput, setLinkInput] = useState("");
   const [isUploading, setIsUploading] = useState(false);
@@ -165,12 +169,26 @@ export function R2MultiImageUpload({
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
+    const remainingSlots =
+      typeof maxImages === "number" ? Math.max(0, maxImages - values.length) : files.length;
+    if (typeof maxImages === "number" && remainingSlots === 0) {
+      setUploadError(`Maximum of ${maxImages} images allowed.`);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    const filesToUpload = Array.from(files).slice(0, remainingSlots);
+    if (filesToUpload.length < files.length && typeof maxImages === "number") {
+      setUploadError(`Only the first ${filesToUpload.length} image(s) were uploaded (max ${maxImages}).`);
+    } else {
+      setUploadError(null);
+    }
+
     setIsUploading(true);
-    setUploadError(null);
 
     try {
       const uploaded: string[] = [];
-      for (const file of Array.from(files)) {
+      for (const file of filesToUpload) {
         const formData = new FormData();
         formData.append("file", file);
         formData.append("folder", folder);
@@ -204,6 +222,10 @@ export function R2MultiImageUpload({
       setUploadError("Please enter a valid http:// or https:// image URL.");
       return;
     }
+    if (typeof maxImages === "number" && values.length >= maxImages) {
+      setUploadError(`Maximum of ${maxImages} images allowed.`);
+      return;
+    }
     setUploadError(null);
     onChange([...values, trimmed]);
     setLinkInput("");
@@ -213,6 +235,7 @@ export function R2MultiImageUpload({
     const selected = values[idx];
     const rest = values.filter((_, i) => i !== idx);
     onChange([selected, ...rest]);
+    onSelectPrimary?.();
   };
 
   const handleRemove = (idx: number) => {
@@ -224,7 +247,8 @@ export function R2MultiImageUpload({
   return (
     <div className="space-y-2.5 text-xs">
       <label className="block font-bold text-ink">
-        {label} ({validList.length})
+        {label} ({validList.length}
+        {typeof maxImages === "number" ? `/${maxImages}` : ""})
       </label>
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">

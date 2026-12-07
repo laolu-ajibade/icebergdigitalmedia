@@ -12,6 +12,9 @@ const CATEGORY_FIELDS = [
   "description",
   "iconName",
   "image",
+  "gallery",
+  "videoUrl",
+  "primaryMedia",
   "order",
   "featured",
   "tags",
@@ -48,6 +51,27 @@ export async function POST(request: Request) {
         .filter(Boolean);
     }
     updateFields.tags = tags;
+
+    const cleanGallery = Array.isArray(updateFields.gallery)
+      ? updateFields.gallery
+          .map((u: unknown) => (typeof u === "string" ? u.trim() : ""))
+          .filter(Boolean)
+          .slice(0, 4)
+      : undefined;
+
+    if (cleanGallery !== undefined) {
+      updateFields.gallery = cleanGallery;
+      updateFields.image = cleanGallery[0] || (typeof updateFields.image === "string" ? updateFields.image.trim() : "") || "";
+    }
+
+    if (typeof updateFields.videoUrl === "string") {
+      updateFields.videoUrl = updateFields.videoUrl.trim();
+    }
+
+    updateFields.primaryMedia =
+      updateFields.primaryMedia === "video" && updateFields.videoUrl
+        ? "video"
+        : "image";
 
     await connectDB();
     const filter = raw._id ? { _id: raw._id } : { slug: updateFields.slug };

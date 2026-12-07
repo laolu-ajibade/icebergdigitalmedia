@@ -24,6 +24,7 @@ function CatalogProductCard({ prod }: { prod: any }) {
   }, [prod]);
 
   const [imgIdx, setImgIdx] = useState(0);
+  const [failedIndices, setFailedIndices] = useState<Record<number, boolean>>({});
 
   const handlePrev = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -44,13 +45,25 @@ function CatalogProductCard({ prod }: { prod: any }) {
           href={`/product/${prod.slug}`}
           className="block relative h-48 w-full rounded-theme overflow-hidden bg-canvas-soft mb-5"
         >
-          <Image
-            src={images[imgIdx] || images[0]}
-            alt={prod.title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
-          />
+          {images.map((imgUrl: string, idx: number) => (
+            <Image
+              key={`${imgUrl}-${idx}`}
+              src={failedIndices[idx] ? "/logo-icon.jpg" : imgUrl}
+              alt={`${prod.title} - View ${idx + 1}`}
+              fill
+              loading="eager"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              onError={() =>
+                setFailedIndices((prev) =>
+                  prev[idx] ? prev : { ...prev, [idx]: true }
+                )
+              }
+              aria-hidden={idx !== imgIdx}
+              className={`object-cover group-hover:scale-105 transition-all duration-500 ${
+                idx === imgIdx ? "opacity-100" : "opacity-0 pointer-events-none"
+              }`}
+            />
+          ))}
 
           {prod.deliveryDays && (
             <div className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-button bg-ink/85 text-white font-mono text-[10px] tracking-[0.12em] uppercase backdrop-blur-md border border-white/15 z-10">

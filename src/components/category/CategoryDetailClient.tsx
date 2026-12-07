@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, ShoppingBag, Send } from "lucide-react";
+import { ShoppingBag, Send } from "lucide-react";
 import { getWhatsAppLink } from "@/lib/constants";
 import { ProductImageCarousel } from "@/components/ui/ProductImageCarousel";
+import { CategoryMediaShowcase } from "@/components/category/CategoryMediaShowcase";
 import { Pagination } from "@/components/ui/Pagination";
 
 const PAGE_SIZE = 6;
@@ -70,15 +71,8 @@ export default function CategoryDetailClient({
           </span>
         </div>
 
-        <div className="bg-card rounded-card border border-border/80 p-6 sm:p-8 md:p-10 shadow-soft mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="bg-card rounded-card border border-border/80 p-6 sm:p-8 md:p-10 shadow-soft mb-12">
           <div className="max-w-2xl">
-            <Link
-              href="/categories"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline mb-3"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to All Categories</span>
-            </Link>
             <h1 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-ink tracking-tight capitalize">
               {category?.name || slug}
             </h1>
@@ -87,19 +81,15 @@ export default function CategoryDetailClient({
                 "Commercial grade specifications, calibrated CMYK pre-press proofing, and fast dispatch."}
             </p>
           </div>
-
-          <div className="bg-canvas-soft p-4 rounded-theme border border-border/60 text-xs shrink-0 space-y-1">
-            <span className="text-ink-muted block font-medium">
-              Standard SLA Turnaround:
-            </span>
-            <p className="font-display font-bold text-ink text-sm">
-              24–48hr Dispatch Across Lagos
-            </p>
-            <span className="text-[11px] text-ink-muted">
-              Nationwide Delivery via GIG Logistics
-            </span>
-          </div>
         </div>
+
+        <CategoryMediaShowcase
+          title={category?.name || slug}
+          image={category?.image}
+          gallery={category?.gallery}
+          videoUrl={category?.videoUrl}
+          primaryMedia={category?.primaryMedia}
+        />
 
         {products.length === 0 ? (
           <div className="text-center py-20 bg-card rounded-card border border-border p-8 space-y-4">

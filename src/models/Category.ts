@@ -6,6 +6,9 @@ export interface ICategory extends Document {
   description: string;
   iconName: string;
   image: string;
+  gallery: string[];
+  videoUrl: string;
+  primaryMedia: "image" | "video";
   order: number;
   featured: boolean;
   tags: string[];
@@ -19,6 +22,20 @@ const CategorySchema: Schema = new Schema(
     description: { type: String, default: "" },
     iconName: { type: String, default: "Box" },
     image: { type: String, default: "" },
+    gallery: {
+      type: [String],
+      default: [],
+      validate: {
+        validator: (v: string[]) => Array.isArray(v) && v.length <= 4,
+        message: "A category cannot have more than 4 images.",
+      },
+    },
+    videoUrl: { type: String, default: "" },
+    primaryMedia: {
+      type: String,
+      enum: ["image", "video"],
+      default: "image",
+    },
     order: { type: Number, default: 0 },
     featured: { type: Boolean, default: true },
     tags: {

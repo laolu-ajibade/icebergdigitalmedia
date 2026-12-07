@@ -21,10 +21,12 @@ export function ProductImageCarousel({
 }: ProductImageCarouselProps) {
   const validImages = images && images.length > 0 ? images.filter(Boolean) : ["/logo-icon.jpg"];
   const [activeIndex, setActiveIndex] = useState(0);
+  const [failedIndices, setFailedIndices] = useState<Record<number, boolean>>({});
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     setActiveIndex(0);
+    setFailedIndices({});
   }, [images]);
 
   const handlePrev = (e?: React.MouseEvent) => {
@@ -67,13 +69,25 @@ export function ProductImageCarousel({
         onTouchEnd={handleTouchEnd}
         className={`relative w-full ${heightClass} bg-canvas-soft overflow-hidden select-none group/carousel`}
       >
-        <Image
-          src={validImages[activeIndex] || validImages[0]}
-          alt={`${alt} - View ${activeIndex + 1}`}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500"
-        />
+        {validImages.map((imgUrl, idx) => (
+          <Image
+            key={`${imgUrl}-${idx}`}
+            src={failedIndices[idx] ? "/logo-icon.jpg" : imgUrl}
+            alt={`${alt} - View ${idx + 1}`}
+            fill
+            loading="eager"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            onError={() =>
+              setFailedIndices((prev) =>
+                prev[idx] ? prev : { ...prev, [idx]: true }
+              )
+            }
+            aria-hidden={idx !== activeIndex}
+            className={`object-cover transition-opacity duration-300 ${
+              idx === activeIndex ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+          />
+        ))}
 
         {overlayText && (
           <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-theme bg-ink/80 text-white text-[11px] font-semibold backdrop-blur-sm z-10">

@@ -10,7 +10,8 @@ import {
   X,
   Tag as TagIcon,
 } from "lucide-react";
-import { R2ImageUpload } from "@/components/ui/R2ImageUpload";
+import { R2MultiImageUpload } from "@/components/ui/R2ImageUpload";
+import { R2VideoUpload } from "@/components/ui/R2VideoUpload";
 import { Pagination } from "@/components/ui/Pagination";
 import { AdminFilterBar } from "@/components/admin/AdminFilterBar";
 import { useToast } from "@/context/ToastContext";
@@ -31,7 +32,9 @@ export default function AdminCategoriesPage() {
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [iconName, setIconName] = useState("Package");
-  const [image, setImage] = useState("");
+  const [gallery, setGallery] = useState<string[]>([]);
+  const [videoUrl, setVideoUrl] = useState("");
+  const [primaryMedia, setPrimaryMedia] = useState<"image" | "video">("image");
   const [selectedTags, setSelectedTags] = useState<string[]>(["Print"]);
 
   const fetchData = async () => {
@@ -59,7 +62,9 @@ export default function AdminCategoriesPage() {
     setSlug("");
     setDescription("");
     setIconName("Package");
-    setImage("");
+    setGallery([]);
+    setVideoUrl("");
+    setPrimaryMedia("image");
     setSelectedTags(["Print"]);
     setIsModalOpen(true);
   };
@@ -70,7 +75,15 @@ export default function AdminCategoriesPage() {
     setSlug(cat.slug || "");
     setDescription(cat.description || "");
     setIconName(cat.iconName || "Package");
-    setImage(cat.image || "");
+    const initialGallery =
+      Array.isArray(cat.gallery) && cat.gallery.length > 0
+        ? cat.gallery.filter(Boolean).slice(0, 4)
+        : cat.image
+          ? [cat.image]
+          : [];
+    setGallery(initialGallery);
+    setVideoUrl(cat.videoUrl || "");
+    setPrimaryMedia(cat.primaryMedia === "video" && cat.videoUrl ? "video" : "image");
     setSelectedTags(
       Array.isArray(cat.tags) && cat.tags.length > 0 ? cat.tags : ["Print"]
     );
@@ -102,7 +115,10 @@ export default function AdminCategoriesPage() {
           slug: finalSlug,
           description,
           iconName,
-          image,
+          image: gallery[0] || "",
+          gallery,
+          videoUrl,
+          primaryMedia: primaryMedia === "video" && videoUrl ? "video" : "image",
           tags: selectedTags.length > 0 ? selectedTags : ["Print"],
           order: editingCategory ? editingCategory.order : categories.length + 1,
           featured: true,
@@ -436,11 +452,37 @@ export default function AdminCategoriesPage() {
                 </div>
               </div>
 
-              <R2ImageUpload
-                label="Category Image"
-                value={image}
-                onChange={setImage}
+              <R2MultiImageUpload
+                label="Category Images"
+                values={gallery}
+                onChange={(urls) => {
+                  const next = urls.slice(0, 4);
+                  setGallery(next);
+                  if (next.length === 0 && videoUrl) {
+                    setPrimaryMedia("video");
+                  }
+                }}
                 folder="categories"
+                maxImages={4}
+                showPrimaryBadge={primaryMedia === "image"}
+                onSelectPrimary={() => setPrimaryMedia("image")}
+              />
+
+              <R2VideoUpload
+                value={videoUrl}
+                onChange={(url) => {
+                  setVideoUrl(url);
+                  if (!url && primaryMedia === "video") {
+                    setPrimaryMedia("image");
+                  }
+                }}
+                folder="categories-video"
+                isPrimary={primaryMedia === "video" && Boolean(videoUrl)}
+                onSetPrimary={() => {
+                  if (videoUrl) {
+                    setPrimaryMedia((prev) => (prev === "video" ? "image" : "video"));
+                  }
+                }}
               />
 
               <div>
