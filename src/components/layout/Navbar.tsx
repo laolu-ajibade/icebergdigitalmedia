@@ -121,18 +121,18 @@ export function Navbar() {
       className="sticky top-0 z-40 bg-canvas/90 backdrop-blur-xl border-b border-border/80 transition-colors"
     >
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 sm:h-24 gap-2">
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
           {/* Logo & Brand Identity */}
           <Link
             href="/"
             className="flex items-center group min-w-0 shrink-0 py-1"
           >
-            <div className="relative h-16 sm:h-[72px] lg:h-20 w-[230px] sm:w-[270px] lg:w-[280px] shrink-0">
+            <div className="relative h-11 sm:h-12 lg:h-14 w-[170px] sm:w-[200px] lg:w-[220px] shrink-0">
               <Image
                 src="/logo.png?v=3"
                 alt="Iceberg Creative Print Studio"
                 fill
-                sizes="(max-width: 640px) 230px, (max-width: 1024px) 270px, 280px"
+                sizes="(max-width: 640px) 170px, (max-width: 1024px) 200px, 220px"
                 className="object-contain object-left"
                 priority
               />
