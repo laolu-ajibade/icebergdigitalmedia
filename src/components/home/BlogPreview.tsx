@@ -78,11 +78,6 @@ export function BlogPreview({ initialBlogs }: { initialBlogs?: any[] }) {
               <p className="text-xs sm:text-sm text-ink-body mt-2 line-clamp-3 leading-relaxed">
                 {post.excerpt}
               </p>
-
-              <div className="mt-5 pt-3 border-t border-card-border flex items-center gap-1.5 text-xs font-bold text-primary">
-                <span>Read Full Guide</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </div>
             </Link>
           ))}
         </div>

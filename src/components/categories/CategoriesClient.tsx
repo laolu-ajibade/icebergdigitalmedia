@@ -14,7 +14,6 @@ import {
   Tag,
   CreditCard,
   ShoppingBag,
-  ArrowRight,
   ChevronDown,
 } from "lucide-react";
 import { Pagination } from "@/components/ui/Pagination";
@@ -185,11 +184,6 @@ export default function CategoriesClient({
                         ))}
                       </div>
                     )}
-                  </div>
-
-                  <div className="mt-6 pt-4 border-t border-border/50 flex items-center justify-between text-xs font-bold text-primary">
-                    <span>Explore Products in this Category</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </Link>
               );

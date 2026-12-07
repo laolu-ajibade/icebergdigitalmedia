@@ -32,44 +32,42 @@ export function Pagination({
         <strong className="text-ink">{totalItems}</strong>
       </span>
 
-      {totalPages > 1 && (
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            disabled={currentPage <= 1}
-            onClick={() => onPageChange(currentPage - 1)}
-            aria-label="Previous page"
-            className="p-2 min-h-[36px] min-w-[36px] rounded-button bg-card border border-border text-ink hover:bg-canvas-soft disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center cursor-pointer transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          disabled={currentPage <= 1}
+          onClick={() => onPageChange(currentPage - 1)}
+          aria-label="Previous page"
+          className="p-2 min-h-[36px] min-w-[36px] rounded-button bg-card border border-border text-ink hover:bg-canvas-soft disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center cursor-pointer transition-colors"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
 
-          {pages.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => onPageChange(p)}
-              className={`px-3 py-1.5 min-h-[36px] min-w-[36px] rounded-button font-bold transition-colors cursor-pointer ${
-                p === currentPage
-                  ? "bg-primary text-primary-foreground shadow-soft"
-                  : "bg-card border border-border text-ink-body hover:bg-canvas-soft"
-              }`}
-            >
-              {p}
-            </button>
-          ))}
-
+        {pages.map((p) => (
           <button
+            key={p}
             type="button"
-            disabled={currentPage >= totalPages}
-            onClick={() => onPageChange(currentPage + 1)}
-            aria-label="Next page"
-            className="p-2 min-h-[36px] min-w-[36px] rounded-button bg-card border border-border text-ink hover:bg-canvas-soft disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center cursor-pointer transition-colors"
+            onClick={() => onPageChange(p)}
+            className={`px-3 py-1.5 min-h-[36px] min-w-[36px] rounded-button font-bold transition-colors cursor-pointer ${
+              p === currentPage
+                ? "bg-primary text-primary-foreground shadow-soft"
+                : "bg-card border border-border text-ink-body hover:bg-canvas-soft"
+            }`}
           >
-            <ChevronRight className="w-4 h-4" />
+            {p}
           </button>
-        </div>
-      )}
+        ))}
+
+        <button
+          type="button"
+          disabled={currentPage >= totalPages}
+          onClick={() => onPageChange(currentPage + 1)}
+          aria-label="Next page"
+          className="p-2 min-h-[36px] min-w-[36px] rounded-button bg-card border border-border text-ink hover:bg-canvas-soft disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center cursor-pointer transition-colors"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 }
