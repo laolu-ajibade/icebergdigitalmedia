@@ -201,26 +201,6 @@ export default function AdminCategoriesPage() {
         </button>
       </div>
 
-      {/* Read-Only Database Tags Bar */}
-      <div className="bg-card rounded-card border border-border/80 p-4 shadow-soft flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs">
-          <TagIcon className="w-4 h-4 text-primary" />
-          <span className="font-bold text-ink">
-            System Tags Model (Read-Only in UI · Managed in DB):
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {dbTags.map((t) => (
-            <span
-              key={t.slug}
-              className="px-3 py-1 rounded-theme bg-canvas-soft border border-border text-xs font-semibold text-ink"
-            >
-              {t.name}
-            </span>
-          ))}
-        </div>
-      </div>
-
       <AdminFilterBar
         searchQuery={searchQuery}
         onSearchChange={(val) => {
