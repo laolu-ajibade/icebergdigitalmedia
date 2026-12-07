@@ -143,7 +143,7 @@ export function CategoryMediaShowcase({
   return (
     <section
       aria-label={`${title} showcase`}
-      className="bg-card rounded-card border border-border/80 p-3 sm:p-4 shadow-soft mb-10 space-y-3"
+      className="bg-card rounded-card border border-border/80 p-3 sm:p-4 shadow-soft mb-10"
     >
       <div
         onTouchStart={handleTouchStart}
@@ -325,49 +325,6 @@ export function CategoryMediaShowcase({
           </>
         )}
       </div>
-
-      {slides.length > 1 && (
-        <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
-          {slides.map((slide, idx) => {
-            const isSelected = idx === activeIndex;
-            return (
-              <button
-                key={`thumb-${idx}`}
-                type="button"
-                onClick={() => setActiveIndex(idx)}
-                aria-label={
-                  slide.type === "video"
-                    ? `Show ${title} video`
-                    : `Show ${title} image ${idx + 1}`
-                }
-                aria-pressed={isSelected}
-                className={`relative w-16 h-14 sm:w-24 sm:h-16 rounded-theme overflow-hidden border-2 shrink-0 transition-all motion-reduce:transition-none cursor-pointer bg-canvas-soft flex items-center justify-center ${
-                  isSelected
-                    ? "border-primary shadow-soft opacity-100"
-                    : "border-border/70 opacity-70 hover:opacity-100"
-                }`}
-              >
-                {slide.type === "image" ? (
-                  <Image
-                    src={failedImages[idx] ? "/logo-icon.jpg" : slide.url}
-                    alt={`${title} thumbnail ${idx + 1}`}
-                    fill
-                    loading="eager"
-                    sizes="96px"
-                    onError={() => markImageFailed(idx)}
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-1 bg-ink text-white">
-                    <Play className="w-4 h-4" />
-                    <span className="text-[10px] font-semibold">Video</span>
-                  </div>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
     </section>
   );
 }
