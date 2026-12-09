@@ -117,6 +117,7 @@ export default async function HomePage() {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
       name: settings?.companyName || "Iceberg Creative Print Studio",
+      alternateName: ["Iceberg Digital Print Media", "Iceberg Prints"],
       description:
         settings?.heroSubtext ||
         "Commercial digital printing press and bespoke packaging studio in Shomolu, Lagos, Nigeria.",

@@ -1,6 +1,6 @@
 // Canonical Site URL for SEO, Sitemaps, and OpenGraph
 export const SITE_URL =
-  (process.env.NEXT_PUBLIC_SITE_URL || "https://icebergprints.com").replace(
+  (process.env.NEXT_PUBLIC_SITE_URL || "https://icebergcreativestudio.com").replace(
     /\/+$/,
     ""
   );
