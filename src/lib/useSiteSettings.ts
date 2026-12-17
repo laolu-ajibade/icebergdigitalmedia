@@ -26,7 +26,10 @@ export function useSiteSettings() {
           cachedSettings = data.settings || null;
           return cachedSettings;
         })
-        .catch(() => null);
+        .catch(() => {
+          pendingPromise = null;
+          return null;
+        });
     }
 
     pendingPromise.then((data) => {

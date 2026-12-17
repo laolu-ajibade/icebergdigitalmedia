@@ -14,7 +14,7 @@ export async function GET() {
     }
 
     await connectDB();
-    const orders = await Order.find().sort({ createdAt: -1 });
+    const orders = await Order.find().sort({ createdAt: -1 }).lean();
     return NextResponse.json({ orders });
   } catch (error: any) {
     return NextResponse.json({ orders: [], error: error.message }, { status: 500 });

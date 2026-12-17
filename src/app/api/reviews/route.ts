@@ -3,18 +3,30 @@ import { connectDB } from "@/lib/db";
 import { Review } from "@/models/Review";
 import { SiteSettings } from "@/models/SiteSettings";
 import { getAdminSession } from "@/lib/auth";
+import { getCached, setCached, invalidateCachePrefix } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
-    await connectDB();
     const { searchParams } = new URL(request.url);
     const all = searchParams.get("all") === "true";
+    const cacheKey = `reviews:${all ? "all" : "featured"}`;
+    const cached = getCached<Record<string, any>>(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached);
+    }
+
+    await connectDB();
 
     const [siteSettings, reviewsList] = await Promise.all([
-      SiteSettings.findOne(),
-      Review.find(all ? {} : { featured: true }).sort({ order: 1, createdAt: -1 }),
+      SiteSettings.findOne(
+        {},
+        { googlePlaceId: 1, reviewsCustomRating: 1, reviewsTrustedCount: 1 }
+      ).lean(),
+      Review.find(all ? {} : { featured: true })
+        .sort({ order: 1, createdAt: -1 })
+        .lean(),
     ]);
 
     const googlePlaceId =
@@ -59,7 +71,7 @@ export async function GET(request: Request) {
       customRating > 0 && customRating <= 5 ? customRating : avgRating;
     const trustedCount = siteSettings?.reviewsTrustedCount || "500+";
 
-    return NextResponse.json({
+    const payload = {
       rating: effectiveRating,
       calculatedRating: avgRating,
       customRating,
@@ -70,7 +82,9 @@ export async function GET(request: Request) {
       isVerifiedRealData: true,
       googleReviewUrl,
       googleMapsUrl,
-    });
+    };
+    setCached(cacheKey, payload);
+    return NextResponse.json(payload);
   } catch (error: any) {
     return NextResponse.json(
       { rating: 5.0, totalReviews: 0, reviews: [], error: error.message },
@@ -110,6 +124,7 @@ export async function POST(request: Request) {
       source: data.source || "google",
     });
 
+    invalidateCachePrefix("reviews:");
     return NextResponse.json({ review: created }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

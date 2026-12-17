@@ -33,8 +33,11 @@ export async function connectDB(): Promise<typeof mongoose> {
     cached!.promise = mongoose.connect(MONGODB_URI, {
       bufferCommands: false,
       dbName: process.env.MONGODB_DB_NAME || "iceberg_print_studio",
+      maxPoolSize: 10,
+      minPoolSize: 1,
       serverSelectionTimeoutMS: 5000,
       connectTimeoutMS: 5000,
+      socketTimeoutMS: 15000,
     });
   }
 

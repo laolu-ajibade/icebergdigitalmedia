@@ -3,8 +3,11 @@ import { connectDB } from "@/lib/db";
 import { Category } from "@/models/Category";
 import { getAdminSession } from "@/lib/auth";
 import { pickFields } from "@/lib/pick";
+import { getCached, setCached, invalidateCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
+
+const CATEGORIES_CACHE_KEY = "categories";
 
 const CATEGORY_FIELDS = [
   "name",
@@ -22,8 +25,14 @@ const CATEGORY_FIELDS = [
 
 export async function GET() {
   try {
+    const cached = getCached<any[]>(CATEGORIES_CACHE_KEY);
+    if (cached) {
+      return NextResponse.json({ categories: cached });
+    }
+
     await connectDB();
-    const categories = await Category.find().sort({ order: 1 });
+    const categories = await Category.find().sort({ order: 1 }).lean();
+    setCached(CATEGORIES_CACHE_KEY, categories);
     return NextResponse.json({ categories });
   } catch (error: any) {
     return NextResponse.json({ categories: [], error: error.message }, { status: 500 });
@@ -81,6 +90,7 @@ export async function POST(request: Request) {
       { new: true, upsert: true }
     );
 
+    invalidateCache(CATEGORIES_CACHE_KEY);
     return NextResponse.json({ category: savedCategory }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -105,6 +115,7 @@ export async function DELETE(request: Request) {
       await Category.findOneAndDelete({ slug });
     }
 
+    invalidateCache(CATEGORIES_CACHE_KEY);
     return NextResponse.json({ success: true });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

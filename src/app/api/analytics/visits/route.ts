@@ -18,7 +18,7 @@ export async function GET() {
 
     await connectDB();
     const currentMonthKey = new Date().toISOString().slice(0, 7);
-    const logs = await VisitLog.find().sort({ monthKey: -1 }).limit(12);
+    const logs = await VisitLog.find().sort({ monthKey: -1 }).limit(12).lean();
     const currentMonth = logs.find((l) => l.monthKey === currentMonthKey) || {
       monthKey: currentMonthKey,
       hits: 0,

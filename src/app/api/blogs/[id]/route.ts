@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { Blog } from "@/models/Blog";
 import { getAdminSession } from "@/lib/auth";
 import { pickFields } from "@/lib/pick";
+import { invalidateCachePrefix } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -29,13 +30,15 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
-    const session = await getAdminSession();
-    await connectDB();
+    const [{ id }, session] = await Promise.all([
+      params,
+      getAdminSession(),
+      connectDB(),
+    ]);
 
     const baseFilter = byIdOrSlug(id);
     const filter = session ? baseFilter : { $and: [baseFilter, { published: { $ne: false } }] };
-    const blog = await Blog.findOne(filter);
+    const blog = await Blog.findOne(filter).lean();
     if (!blog) {
       return NextResponse.json({ error: "Article not found" }, { status: 404 });
     }
@@ -64,6 +67,7 @@ export async function PUT(
     if (!updated) {
       return NextResponse.json({ error: "Blog not found" }, { status: 404 });
     }
+    invalidateCachePrefix("blogs:");
     return NextResponse.json({ blog: updated });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -83,6 +87,7 @@ export async function DELETE(
     const { id } = await params;
     await connectDB();
     await Blog.findOneAndDelete(byIdOrSlug(id));
+    invalidateCachePrefix("blogs:");
 
     return NextResponse.json({ success: true });
   } catch (error: any) {

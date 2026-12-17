@@ -5,18 +5,27 @@ import { Category } from "@/models/Category";
 import { getAdminSession } from "@/lib/auth";
 import { categoryIconMap } from "@/lib/icons";
 import { initialIconTokens } from "@/lib/seed";
+import { getCached, setCached, invalidateCache } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
 const MAX_ICON_TOKENS = 15;
+const ICON_TOKENS_CACHE_KEY = "icon-tokens";
 
 export async function GET() {
   try {
-    await connectDB();
-    if ((await IconToken.countDocuments()) === 0) {
-      await IconToken.insertMany(initialIconTokens);
+    const cached = getCached<any[]>(ICON_TOKENS_CACHE_KEY);
+    if (cached) {
+      return NextResponse.json({ iconTokens: cached });
     }
-    const iconTokens = await IconToken.find().sort({ order: 1, label: 1 });
+
+    await connectDB();
+    let iconTokens = await IconToken.find().sort({ order: 1, label: 1 }).lean();
+    if (iconTokens.length === 0) {
+      await IconToken.insertMany(initialIconTokens);
+      iconTokens = await IconToken.find().sort({ order: 1, label: 1 }).lean();
+    }
+    setCached(ICON_TOKENS_CACHE_KEY, iconTokens);
     return NextResponse.json({ iconTokens });
   } catch (error: any) {
     return NextResponse.json(
@@ -53,7 +62,10 @@ export async function POST(request: Request) {
     }
 
     await connectDB();
-    const existing = await IconToken.findOne({ iconName });
+    const [existing, count] = await Promise.all([
+      IconToken.findOne({ iconName }).lean(),
+      IconToken.countDocuments(),
+    ]);
     if (existing) {
       return NextResponse.json(
         { error: `An icon token for "${iconName}" already exists` },
@@ -61,7 +73,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const count = await IconToken.countDocuments();
     if (count >= MAX_ICON_TOKENS) {
       return NextResponse.json(
         { error: `Maximum limit of ${MAX_ICON_TOKENS} icon tokens reached.` },
@@ -75,6 +86,7 @@ export async function POST(request: Request) {
       order: typeof body.order === "number" ? body.order : count + 1,
     });
 
+    invalidateCache(ICON_TOKENS_CACHE_KEY);
     return NextResponse.json({ iconToken }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -143,6 +155,7 @@ export async function PUT(request: Request) {
       );
     }
 
+    invalidateCache(ICON_TOKENS_CACHE_KEY, "categories");
     return NextResponse.json({ iconToken: current });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -179,6 +192,7 @@ export async function DELETE(request: Request) {
       { $set: { iconName: "Package" } }
     );
 
+    invalidateCache(ICON_TOKENS_CACHE_KEY, "categories");
     return NextResponse.json({ deleted: true, iconName: iconToken.iconName });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

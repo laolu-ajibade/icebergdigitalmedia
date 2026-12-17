@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/db";
 import { Product } from "@/models/Product";
 import { getAdminSession } from "@/lib/auth";
 import { pickFields } from "@/lib/pick";
+import { getCached, setCached, invalidateCachePrefix } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -27,8 +28,14 @@ const PRODUCT_FIELDS = [
 
 export async function GET(request: Request) {
   try {
+    const { searchParams, search } = new URL(request.url);
+    const cacheKey = `products:${search}`;
+    const cached = getCached<any[]>(cacheKey);
+    if (cached) {
+      return NextResponse.json({ products: cached });
+    }
+
     await connectDB();
-    const { searchParams } = new URL(request.url);
     const category = searchParams.get("category");
     const topSelling = searchParams.get("topSelling");
     const popular = searchParams.get("popular");
@@ -38,7 +45,8 @@ export async function GET(request: Request) {
     if (topSelling === "true") query.isTopSelling = true;
     if (popular === "true") query.isPopular = true;
 
-    const products = await Product.find(query).sort({ createdAt: -1 });
+    const products = await Product.find(query).sort({ createdAt: -1 }).lean();
+    setCached(cacheKey, products);
     return NextResponse.json({ products });
   } catch (error: any) {
     return NextResponse.json({ products: [], error: error.message }, { status: 500 });
@@ -63,6 +71,7 @@ export async function POST(request: Request) {
 
     await connectDB();
     const createdProduct = await Product.create(data);
+    invalidateCachePrefix("products:");
     return NextResponse.json({ product: createdProduct }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

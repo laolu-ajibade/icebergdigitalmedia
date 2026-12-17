@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import { Product } from "@/models/Product";
 import { getAdminSession } from "@/lib/auth";
 import { pickFields } from "@/lib/pick";
+import { invalidateCachePrefix } from "@/lib/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export async function GET(
     const { id } = await params;
     await connectDB();
 
-    const product = await Product.findOne(byIdOrSlug(id));
+    const product = await Product.findOne(byIdOrSlug(id)).lean();
     if (!product) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
@@ -66,6 +67,7 @@ export async function PUT(
     if (!updated) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
+    invalidateCachePrefix("products:");
     return NextResponse.json({ product: updated });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -85,6 +87,7 @@ export async function DELETE(
     const { id } = await params;
     await connectDB();
     await Product.findOneAndDelete(byIdOrSlug(id));
+    invalidateCachePrefix("products:");
 
     return NextResponse.json({ success: true });
   } catch (error: any) {
