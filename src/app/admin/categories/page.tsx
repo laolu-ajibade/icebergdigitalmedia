@@ -265,7 +265,7 @@ export default function AdminCategoriesPage() {
                 <th className="p-4">Order</th>
                 <th className="p-4">Category</th>
                 <th className="p-4">Assigned Tags</th>
-                <th className="p-4">Icon Token</th>
+                <th className="p-4">Icon</th>
                 <th className="p-4">Description</th>
                 <th className="p-4 text-right">Actions</th>
               </tr>
@@ -484,7 +484,7 @@ export default function AdminCategoriesPage() {
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <label className="block font-bold text-ink">
-                    Icon Token
+                    Icon
                   </label>
                   <button
                     type="button"

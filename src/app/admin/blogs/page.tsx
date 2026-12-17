@@ -395,7 +395,7 @@ export default function AdminBlogsPage() {
 
               <div>
                 <label className="block font-bold text-ink mb-1.5">
-                  Full Article Content (Markdown format supported) *
+                  Full Article Content *
                 </label>
                 <textarea
                   required

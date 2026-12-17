@@ -38,6 +38,8 @@ iceberg-web/
 │   │   └── api/                # Route handlers
 │   │       ├── products/route.ts
 │   │       ├── categories/route.ts
+│   │       ├── tags/route.ts
+│   │       ├── icon-tokens/route.ts
 │   │       ├── blogs/route.ts
 │   │       ├── orders/route.ts
 │   │       ├── settings/route.ts
@@ -51,10 +53,10 @@ iceberg-web/
 │   │   ├── home/               # Hero + LivePrintCanvas + Estimator, TopSelling, Categories, HowWorks, Reviews, Stats, Faq
 │   │   ├── cart/               # Slide-over cart & WhatsApp generator
 │   │   ├── ui/                 # Purposeful buttons, inputs, modals, spinners
-│   │   └── admin/              # Admin forms, tables, metric cards
-│   ├── context/                # ThemeContext & CartContext
-│   ├── lib/                    # MongoDB connection & hybrid in-memory fallback store, seed data
-│   ├── models/                 # Mongoose schemas (Product, Category, Blog, Order, Setting, Visit)
+│   │   └── admin/              # Admin forms, tables, filter bars, ManageTagsIconsModal
+│   ├── context/                # ThemeContext, CartContext & ToastContext
+│   ├── lib/                    # MongoDB pool, TTL cache, shared icon registry, seed data
+│   ├── models/                 # Mongoose schemas (Product, Category, Tag, IconToken, Blog, Order, SiteSettings, VisitLog)
 │   └── styles/
 │       └── globals.css         # Semantic CSS variables for dual themes & Antigravity tokens
 ├── README.md                   # Setup guide and Admin credentials
@@ -91,6 +93,10 @@ Every developer and agent must strictly respect the following rules:
 - Use CSS variable tokens (`var(--canvas)`, `var(--ink)`, `var(--primary)`, `var(--card)`, `var(--radius)`).
 - Never hardcode hex values directly into component classes when a theme variable exists.
 
+### F. Clean Client-Facing Copy & Radius Rules
+- **NO internal technical jargon in client/admin UI copy:** Never expose terms like `database`, `MongoDB`, `Mongoose`, `Tag model`, `token`, `R2`, `Markdown`, or dependency names in user-facing labels, helper text, or toast messages.
+- **NO pill radius on textareas or grids:** Use `rounded-theme` for multi-line `<textarea>` inputs and icon/card grids (`rounded-button` is reserved for buttons and single-line inputs).
+
 ---
 
 ## 3. Antigravity UI & Motion Standards
@@ -110,11 +116,15 @@ Leverage the `antigravity-design-expert` principles:
 
 ---
 
-## 4. Persistence & Database Strategy
+## 4. Persistence, Database & API Performance Strategy
 
 - The project uses **MongoDB Persistence**:
   - `MONGODB_URI` is **compulsory** and must be defined in `.env.local` (e.g. `MONGODB_URI=mongodb://localhost:27017/iceberg_print_studio`).
-  - Seed script runs automatically on boot to ensure at least 10 categories, top-selling products, 2 blog posts, default Haz-Ken studio settings, and the default admin account exist immediately upon first launch.
+  - Seed script runs automatically on boot to ensure at least 10 categories, 10 icon tokens, 5 tags, top-selling products, 2 blog posts, default Haz-Ken studio settings, and the default admin account exist immediately upon first launch.
+  - Tags and Category Icons are capped at **15 max** each (enforced in both API routes and `ManageTagsIconsModal`).
+- **API Performance & Caching**:
+  - Use `.lean()` on all read-only `GET` queries to avoid Mongoose document hydration overhead.
+  - Cache public catalog/settings `GET` responses via `src/lib/cache.ts` (60s TTL) and invalidate affected cache keys immediately on `POST`, `PUT`, and `DELETE` mutations.
 
 ---
 

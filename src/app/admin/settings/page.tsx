@@ -1966,7 +1966,7 @@ export default function AdminSettingsPage() {
                 folder="studio"
                 value={settings.teamImage || ""}
                 onChange={url => setSettings({ ...settings, teamImage: url })}
-                label="Homepage Team Photo (R2 URL)"
+                label="Homepage Team Photo"
               />
             </div>
 

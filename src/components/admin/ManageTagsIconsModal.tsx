@@ -111,8 +111,8 @@ export function ManageTagsIconsModal({
       setNewTagName("");
       await onRefresh();
       showSuccess(`Tag "${trimmed}" added.`);
-    } catch (err: any) {
-      showError(err.message || "Failed to add tag.", "Add Tag Failed");
+    } catch (err: unknown) {
+      showError(err instanceof Error ? err.message : "Failed to add tag.", "Add Tag Failed");
     } finally {
       setBusy(false);
     }
@@ -142,8 +142,8 @@ export function ManageTagsIconsModal({
       onTagRenamed?.(tag.name, trimmed);
       await onRefresh();
       showSuccess(`Tag renamed to "${trimmed}". Categories updated.`);
-    } catch (err: any) {
-      showError(err.message || "Failed to update tag.", "Update Failed");
+    } catch (err: unknown) {
+      showError(err instanceof Error ? err.message : "Failed to update tag.", "Update Failed");
     } finally {
       setBusy(false);
     }
@@ -169,8 +169,8 @@ export function ManageTagsIconsModal({
           onTagDeleted?.(tag.name);
           await onRefresh();
           showSuccess(`Tag "${tag.name}" deleted.`);
-        } catch (err: any) {
-          showError(err.message || "Failed to delete tag.", "Delete Failed");
+        } catch (err: unknown) {
+          showError(err instanceof Error ? err.message : "Failed to delete tag.", "Delete Failed");
         } finally {
           setBusy(false);
         }
@@ -223,7 +223,7 @@ export function ManageTagsIconsModal({
       const data = await res.json();
       if (!res.ok) {
         showError(
-          data.error || "Failed to save icon token.",
+          data.error || "Failed to save icon.",
           "Save Icon Failed"
         );
         return;
@@ -236,11 +236,11 @@ export function ManageTagsIconsModal({
       await onRefresh();
       showSuccess(
         isEdit
-          ? `Icon token "${trimmedLabel}" updated.`
-          : `Icon token "${trimmedLabel}" added.`
+          ? `Icon "${trimmedLabel}" updated.`
+          : `Icon "${trimmedLabel}" added.`
       );
-    } catch (err: any) {
-      showError(err.message || "Failed to save icon token.", "Save Failed");
+    } catch (err: unknown) {
+      showError(err instanceof Error ? err.message : "Failed to save icon.", "Save Failed");
     } finally {
       setBusy(false);
     }
@@ -249,8 +249,8 @@ export function ManageTagsIconsModal({
   const handleDeleteIconToken = (token: DbIconToken) => {
     showPopup({
       type: "warning",
-      title: "Delete Icon Token?",
-      message: `Delete "${token.label}" (${token.iconName})? Any categories using it will fall back to "Package".`,
+      title: "Delete Icon?",
+      message: `Delete "${token.label}"? Any categories using it will fall back to the default icon.`,
       actionLabel: "Delete Icon",
       onAction: async () => {
         setBusy(true);
@@ -261,7 +261,7 @@ export function ManageTagsIconsModal({
           const data = await res.json();
           if (!res.ok) {
             showError(
-              data.error || "Failed to delete icon token.",
+              data.error || "Failed to delete icon.",
               "Delete Failed"
             );
             return;
@@ -271,10 +271,10 @@ export function ManageTagsIconsModal({
           }
           onIconDeleted?.(token.iconName);
           await onRefresh();
-          showSuccess(`Icon token "${token.label}" deleted.`);
-        } catch (err: any) {
+          showSuccess(`Icon "${token.label}" deleted.`);
+        } catch (err: unknown) {
           showError(
-            err.message || "Failed to delete icon token.",
+            err instanceof Error ? err.message : "Failed to delete icon.",
             "Delete Failed"
           );
         } finally {
@@ -294,11 +294,10 @@ export function ManageTagsIconsModal({
   return (
     <div className="fixed inset-0 z-[110] bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-card rounded-card border border-card-border shadow-elevation w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-        {/* Header */}
         <div className="p-5 sm:p-6 border-b border-border/60 flex items-center justify-between gap-4">
           <div>
             <h2 className="font-display font-black text-lg text-ink">
-              Manage Tags & Icon Tokens
+              Manage Tags & Icons
             </h2>
             <p className="text-xs text-ink-muted mt-0.5">
               Add, edit, or remove tags and category icons.
@@ -314,7 +313,6 @@ export function ManageTagsIconsModal({
           </button>
         </div>
 
-        {/* Tabs */}
         <div className="px-5 sm:px-6 pt-3 border-b border-border/60 flex items-center gap-2 bg-canvas-soft/50">
           <button
             type="button"
@@ -341,12 +339,11 @@ export function ManageTagsIconsModal({
           >
             <Shapes className="w-3.5 h-3.5" />
             <span>
-              Icon Tokens ({iconTokens.length}/{MAX_ICON_TOKENS})
+              Icons ({iconTokens.length}/{MAX_ICON_TOKENS})
             </span>
           </button>
         </div>
 
-        {/* Body */}
         <div ref={bodyRef} className="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
           {activeTab === "tags" ? (
             <div className="space-y-5">
@@ -443,9 +440,6 @@ export function ManageTagsIconsModal({
                               <span className="font-bold text-xs text-ink truncate">
                                 {tag.name}
                               </span>
-                              <span className="text-[11px] font-mono text-ink-muted hidden sm:inline">
-                                /{tag.slug}
-                              </span>
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
                               <button
@@ -478,7 +472,6 @@ export function ManageTagsIconsModal({
             </div>
           ) : (
             <div className="space-y-5">
-              {/* Add / Edit Icon Token Form */}
               <form
                 onSubmit={handleSaveIconToken}
                 className={`p-4 rounded-theme border space-y-4 transition-colors ${
@@ -489,7 +482,7 @@ export function ManageTagsIconsModal({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-ink">
-                    {editingIconId ? "Edit Icon Token" : "Add New Icon Token"}
+                    {editingIconId ? "Edit Icon" : "Add New Icon"}
                   </span>
                   {editingIconId && (
                     <button
@@ -590,7 +583,7 @@ export function ManageTagsIconsModal({
                 <div className="flex items-center justify-between gap-2">
                   {isIconLimitReached && !editingIconId ? (
                     <p className="text-[11px] text-amber-600 font-medium">
-                      Maximum limit of {MAX_ICON_TOKENS} icon tokens reached. Delete or edit an existing one below.
+                      Maximum limit of {MAX_ICON_TOKENS} icons reached. Delete or edit an existing one below.
                     </p>
                   ) : (
                     <span />
@@ -612,17 +605,16 @@ export function ManageTagsIconsModal({
                       <Plus className="w-4 h-4" />
                     )}
                     <span>
-                      {editingIconId ? "Update Icon Token" : "Add Icon Token"}
+                      {editingIconId ? "Update Icon" : "Add Icon"}
                     </span>
                   </button>
                 </div>
               </form>
 
-              {/* Existing Icon Tokens List */}
               <div className="divide-y divide-border/50 border border-border/70 rounded-theme overflow-hidden">
                 {iconTokens.length === 0 ? (
                   <p className="p-6 text-center text-xs text-ink-muted bg-card">
-                    No icon tokens found.
+                    No icons found.
                   </p>
                 ) : (
                   iconTokens.map((token) => {
@@ -643,9 +635,6 @@ export function ManageTagsIconsModal({
                             <p className="font-bold text-xs text-ink truncate">
                               {token.label}
                             </p>
-                            <p className="text-[11px] font-mono text-ink-muted">
-                              {token.iconName}
-                            </p>
                           </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
@@ -653,7 +642,7 @@ export function ManageTagsIconsModal({
                             type="button"
                             onClick={() => startEditIcon(token)}
                             className="p-2 text-ink-muted hover:text-primary hover:bg-canvas-soft rounded-button transition-colors cursor-pointer"
-                            title="Edit icon token"
+                            title="Edit icon"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
@@ -661,7 +650,7 @@ export function ManageTagsIconsModal({
                             type="button"
                             onClick={() => handleDeleteIconToken(token)}
                             className="p-2 text-ink-muted hover:text-red-500 hover:bg-red-50 rounded-button transition-colors cursor-pointer"
-                            title="Delete icon token"
+                            title="Delete icon"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -675,7 +664,6 @@ export function ManageTagsIconsModal({
           )}
         </div>
 
-        {/* Footer */}
         <div className="px-5 sm:px-6 py-3.5 border-t border-border/60 bg-canvas-soft/40 flex justify-end">
           <button
             type="button"
