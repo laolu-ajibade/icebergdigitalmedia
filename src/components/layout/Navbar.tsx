@@ -7,15 +7,6 @@ import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   ShoppingBag,
-  Package,
-  Shirt,
-  Coffee,
-  Gift,
-  Flag,
-  Briefcase,
-  FileText,
-  Tag,
-  CreditCard,
   Menu,
   X,
   ArrowRight,
@@ -25,20 +16,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { getWhatsAppLink } from "@/lib/constants";
 import { useSiteSettings } from "@/lib/useSiteSettings";
-
-const categoryIconMap: Record<string, React.ElementType> = {
-  Package,
-  Shirt,
-  Coffee,
-  Gift,
-  Flag,
-  Briefcase,
-  FileText,
-  Tag,
-  CreditCard,
-  ShoppingBag,
-  Box: Package,
-};
+import { getCategoryIcon } from "@/lib/icons";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -194,8 +172,7 @@ export function Navbar() {
                   </div>
 
                   {printCategories.slice(0, 10).map(cat => {
-                    const IconComponent =
-                      categoryIconMap[cat.iconName] || Package;
+                    const IconComponent = getCategoryIcon(cat.iconName);
                     return (
                       <Link
                         key={cat.slug}

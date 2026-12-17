@@ -9,11 +9,19 @@ import {
   ChevronDown,
   X,
   Tag as TagIcon,
+  SlidersHorizontal,
 } from "lucide-react";
 import { R2MultiImageUpload } from "@/components/ui/R2ImageUpload";
 import { R2VideoUpload } from "@/components/ui/R2VideoUpload";
 import { Pagination } from "@/components/ui/Pagination";
 import { AdminFilterBar } from "@/components/admin/AdminFilterBar";
+import {
+  ManageTagsIconsModal,
+  ManageModalTab,
+  DbTag,
+  DbIconToken,
+} from "@/components/admin/ManageTagsIconsModal";
+import { getCategoryIcon } from "@/lib/icons";
 import { useToast } from "@/context/ToastContext";
 
 const PAGE_SIZE = 6;
@@ -21,11 +29,14 @@ const PAGE_SIZE = 6;
 export default function AdminCategoriesPage() {
   const { showError, showSuccess, showPopup } = useToast();
   const [categories, setCategories] = useState<any[]>([]);
-  const [dbTags, setDbTags] = useState<any[]>([]);
+  const [dbTags, setDbTags] = useState<DbTag[]>([]);
+  const [dbIconTokens, setDbIconTokens] = useState<DbIconToken[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [tagFilter, setTagFilter] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isManageModalOpen, setIsManageModalOpen] = useState(false);
+  const [manageModalTab, setManageModalTab] = useState<ManageModalTab>("tags");
   const [editingCategory, setEditingCategory] = useState<any | null>(null);
 
   const [name, setName] = useState("");
@@ -39,17 +50,25 @@ export default function AdminCategoriesPage() {
 
   const fetchData = async () => {
     try {
-      const [catRes, tagRes] = await Promise.all([
+      const [catRes, tagRes, iconRes] = await Promise.all([
         fetch("/api/categories"),
         fetch("/api/tags"),
+        fetch("/api/icon-tokens"),
       ]);
       const catData = await catRes.json();
       const tagData = await tagRes.json();
+      const iconData = await iconRes.json();
       if (catData.categories) setCategories(catData.categories);
       if (tagData.tags) setDbTags(tagData.tags);
+      if (iconData.iconTokens) setDbIconTokens(iconData.iconTokens);
     } catch (e) {
       console.error(e);
     }
+  };
+
+  const openManageModal = (tab: ManageModalTab) => {
+    setManageModalTab(tab);
+    setIsManageModalOpen(true);
   };
 
   useEffect(() => {
@@ -182,23 +201,34 @@ export default function AdminCategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0 max-w-xl">
           <h1 className="font-display font-black text-2xl text-ink">
             Categories
           </h1>
-          <p className="text-xs text-ink-muted mt-1">
+          <p className="text-xs text-ink-muted mt-1 leading-relaxed">
             Manage product categories and assign tags from the database Tag model. Categories tagged with <strong>Print</strong> appear in the navbar dropdown.
           </p>
         </div>
 
-        <button
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-button bg-primary text-primary-foreground font-bold text-xs hover:bg-primary-hover transition-colors shadow-soft cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Category</span>
-        </button>
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+          <button
+            type="button"
+            onClick={() => openManageModal("tags")}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-button border border-border bg-card text-ink font-bold text-xs hover:bg-canvas-soft transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-primary shrink-0" />
+            <span>Manage Tags & Icons</span>
+          </button>
+
+          <button
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-button bg-primary text-primary-foreground font-bold text-xs hover:bg-primary-hover transition-colors shadow-soft whitespace-nowrap cursor-pointer"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Add Category</span>
+          </button>
+        </div>
       </div>
 
       <AdminFilterBar
@@ -269,21 +299,48 @@ export default function AdminCategoriesPage() {
                     </div>
                   </td>
                   <td className="p-4">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {(cat.tags || ["Print"]).map((t: string) => (
-                        <span
-                          key={t}
-                          className="px-2.5 py-1 rounded text-[11px] font-bold bg-primary-pale text-primary border border-primary/20"
+                    {(() => {
+                      const tags: string[] =
+                        Array.isArray(cat.tags) && cat.tags.length > 0
+                          ? cat.tags
+                          : ["Print"];
+                      const visibleTags = tags.slice(0, 2);
+                      const remainingCount = tags.length - visibleTags.length;
+                      return (
+                        <div
+                          className="flex items-center gap-2.5 flex-wrap"
+                          title={tags.join(", ")}
                         >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
+                          {visibleTags.map((t: string) => (
+                            <span
+                              key={t}
+                              className="text-[11px] font-bold text-primary"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                          {remainingCount > 0 && (
+                            <span className="text-[11px] font-bold text-ink-muted">
+                              +{remainingCount}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="p-4">
-                    <span className="px-2.5 py-1 rounded bg-canvas-soft border border-border text-[11px] font-mono">
-                      {cat.iconName}
-                    </span>
+                    {(() => {
+                      const CatIcon = getCategoryIcon(cat.iconName);
+                      return (
+                        <div
+                          title={cat.iconName}
+                          aria-label={cat.iconName}
+                          className="w-8 h-8 text-primary flex items-center justify-center"
+                        >
+                          <CatIcon className="w-4 h-4" />
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="p-4 text-ink-muted max-w-xs truncate">
                     {cat.description}
@@ -366,9 +423,19 @@ export default function AdminCategoriesPage() {
 
               {/* Tag Dropdown Selector */}
               <div>
-                <label className="block font-bold text-ink mb-1.5">
-                  Assign Tags (Select from Database Tags Dropdown) *
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block font-bold text-ink">
+                    Assign Tags (Select from Database Tags Dropdown) *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => openManageModal("tags")}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3 h-3" />
+                    <span>Manage</span>
+                  </button>
+                </div>
                 <div className="relative">
                   <select
                     value=""
@@ -376,11 +443,18 @@ export default function AdminCategoriesPage() {
                     className="w-full px-4 py-3 pr-10 min-h-[44px] appearance-none rounded-button bg-canvas-soft border border-border text-ink font-semibold cursor-pointer focus:outline-none focus:border-primary"
                   >
                     <option value="">Select a tag to assign...</option>
-                    {dbTags.map((t) => (
-                      <option key={t.slug} value={t.name}>
-                        {t.name}
-                      </option>
-                    ))}
+                    {dbTags.map((t) => {
+                      const alreadyAssigned = selectedTags.includes(t.name);
+                      return (
+                        <option
+                          key={t.slug}
+                          value={t.name}
+                          disabled={alreadyAssigned}
+                        >
+                          {alreadyAssigned ? `${t.name} (Assigned)` : t.name}
+                        </option>
+                      );
+                    })}
                   </select>
                   <ChevronDown className="w-4 h-4 text-ink-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
@@ -390,7 +464,7 @@ export default function AdminCategoriesPage() {
                     {selectedTags.map((t) => (
                       <span
                         key={t}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-button bg-primary-pale text-primary font-bold text-xs border border-primary/20"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-theme bg-primary-pale text-primary font-bold text-xs border border-primary/20"
                       >
                         <span>{t}</span>
                         <button
@@ -408,27 +482,44 @@ export default function AdminCategoriesPage() {
 
               {/* Icon Token Dropdown */}
               <div>
-                <label className="block font-bold text-ink mb-1.5">
-                  Icon Token
-                </label>
-                <div className="relative">
-                  <select
-                    value={iconName}
-                    onChange={(e) => setIconName(e.target.value)}
-                    className="w-full px-4 py-3 pr-10 min-h-[44px] appearance-none rounded-button bg-canvas-soft border border-border text-ink font-semibold cursor-pointer focus:outline-none focus:border-primary"
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block font-bold text-ink">
+                    Icon Token
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => openManageModal("icons")}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline cursor-pointer"
                   >
-                    <option value="Package">Package / Box</option>
-                    <option value="Shirt">Shirt / Apparel</option>
-                    <option value="Coffee">Coffee / Mug</option>
-                    <option value="Gift">Gift / Souvenir</option>
-                    <option value="Flag">Flag / Banner</option>
-                    <option value="Briefcase">Briefcase / Stationery</option>
-                    <option value="FileText">FileText / Flyer</option>
-                    <option value="Tag">Tag / Sticker</option>
-                    <option value="CreditCard">CreditCard / ID Card</option>
-                    <option value="ShoppingBag">ShoppingBag / Paper Bag</option>
-                  </select>
-                  <ChevronDown className="w-4 h-4 text-ink-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <SlidersHorizontal className="w-3 h-3" />
+                    <span>Manage</span>
+                  </button>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <div className="w-11 h-11 rounded-button bg-primary-pale text-primary border border-primary/20 flex items-center justify-center shrink-0">
+                    {(() => {
+                      const ActiveIcon = getCategoryIcon(iconName);
+                      return <ActiveIcon className="w-5 h-5" />;
+                    })()}
+                  </div>
+                  <div className="relative flex-1">
+                    <select
+                      value={iconName}
+                      onChange={(e) => setIconName(e.target.value)}
+                      className="w-full px-4 py-3 pr-10 min-h-[44px] appearance-none rounded-button bg-canvas-soft border border-border text-ink font-semibold cursor-pointer focus:outline-none focus:border-primary"
+                    >
+                      {dbIconTokens.length === 0 ? (
+                        <option value="Package">Package / Box</option>
+                      ) : (
+                        dbIconTokens.map((token) => (
+                          <option key={token._id} value={token.iconName}>
+                            {token.label}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-ink-muted absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
                 </div>
               </div>
 
@@ -470,11 +561,11 @@ export default function AdminCategoriesPage() {
                   Description
                 </label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Brief summary of items in this category..."
-                  className="w-full px-3.5 py-2.5 rounded-button bg-canvas-soft border border-border text-ink"
+                  className="w-full px-4 py-3 min-h-[84px] rounded-theme bg-canvas-soft border border-border text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
 
@@ -497,6 +588,31 @@ export default function AdminCategoriesPage() {
           </div>
         </div>
       )}
+
+      <ManageTagsIconsModal
+        isOpen={isManageModalOpen}
+        initialTab={manageModalTab}
+        tags={dbTags}
+        iconTokens={dbIconTokens}
+        onClose={() => setIsManageModalOpen(false)}
+        onRefresh={fetchData}
+        onTagRenamed={(oldName, newName) => {
+          setSelectedTags((prev) =>
+            prev.map((t) => (t === oldName ? newName : t))
+          );
+          if (tagFilter === oldName) setTagFilter(newName);
+        }}
+        onTagDeleted={(deletedName) => {
+          setSelectedTags((prev) => prev.filter((t) => t !== deletedName));
+          if (tagFilter === deletedName) setTagFilter("all");
+        }}
+        onIconRenamed={(oldIcon, newIcon) => {
+          if (iconName === oldIcon) setIconName(newIcon);
+        }}
+        onIconDeleted={(deletedIcon) => {
+          if (iconName === deletedIcon) setIconName("Package");
+        }}
+      />
     </div>
   );
 }

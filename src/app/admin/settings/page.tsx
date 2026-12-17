@@ -630,7 +630,7 @@ export default function AdminSettingsPage() {
                       setSettings({ ...settings, footerSummary: e.target.value })
                     }
                     placeholder="Brand Identity, Graphic Design and Digital Printing Service"
-                    className="w-full px-3 py-2 bg-canvas-soft border border-border rounded-button text-ink"
+                    className="w-full px-4 py-3 min-h-[76px] bg-canvas-soft border border-border rounded-theme text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -644,7 +644,7 @@ export default function AdminSettingsPage() {
                       setSettings({ ...settings, footerDescription: e.target.value })
                     }
                     placeholder="Full Responsive Websites and Application, Creative Branding, Graphic Design for Business Advertisement and High-quality Printing."
-                    className="w-full px-3 py-2 bg-canvas-soft border border-border rounded-button text-ink"
+                    className="w-full px-4 py-3 min-h-[76px] bg-canvas-soft border border-border rounded-theme text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -906,7 +906,7 @@ export default function AdminSettingsPage() {
                 onChange={e =>
                   setSettings({ ...settings, heroSubtext: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 bg-canvas-soft border border-border rounded-button text-ink leading-relaxed"
+                className="w-full px-4 py-3 bg-canvas-soft border border-border rounded-theme text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
               />
             </div>
 
@@ -1845,7 +1845,7 @@ export default function AdminSettingsPage() {
                 onChange={e =>
                   setSettings({ ...settings, corporateSubtext: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 bg-canvas-soft border border-border rounded-button text-ink leading-relaxed"
+                className="w-full px-4 py-3 bg-canvas-soft border border-border rounded-theme text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
               />
             </div>
 
@@ -1948,7 +1948,7 @@ export default function AdminSettingsPage() {
                 onChange={e =>
                   setSettings({ ...settings, aboutStory: e.target.value })
                 }
-                className="w-full px-3.5 py-2.5 bg-canvas-soft border border-border rounded-button text-ink leading-relaxed"
+                className="w-full px-4 py-3 bg-canvas-soft border border-border rounded-theme text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
               />
             </div>
 
@@ -2236,7 +2236,7 @@ export default function AdminSettingsPage() {
                         };
                         setSettings({ ...settings, faqs: newFaqs });
                       }}
-                      className="w-full px-3 py-2 bg-card border border-border rounded-button text-ink leading-relaxed"
+                      className="w-full px-4 py-3 bg-card border border-border rounded-theme text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
                     />
                   </div>
                 </div>
@@ -2257,7 +2257,7 @@ export default function AdminSettingsPage() {
                 value={newFaqA}
                 onChange={e => setNewFaqA(e.target.value)}
                 placeholder="Answer explanation..."
-                className="w-full px-3 py-2 bg-canvas-soft border border-border rounded-button text-ink"
+                className="w-full px-4 py-3 min-h-[76px] bg-canvas-soft border border-border rounded-theme text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
               />
               <button
                 type="button"
@@ -2348,7 +2348,7 @@ export default function AdminSettingsPage() {
                         };
                         setSettings({ ...settings, processSteps: newSteps });
                       }}
-                      className="w-full px-3 py-2 bg-card border border-border rounded-button text-ink leading-relaxed"
+                      className="w-full px-4 py-3 bg-card border border-border rounded-theme text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
                     />
                   </div>
                 </div>

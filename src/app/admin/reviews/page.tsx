@@ -599,7 +599,7 @@ export default function AdminReviewsPage() {
                     setFormData({ ...formData, text: e.target.value })
                   }
                   placeholder="Enter the full customer review statement..."
-                  className="w-full px-3.5 py-2.5 bg-canvas-soft border border-border rounded-button text-xs text-ink focus:outline-none focus:border-primary leading-relaxed"
+                  className="w-full px-4 py-3 bg-canvas-soft border border-border rounded-theme text-xs text-ink focus:outline-none focus:border-primary leading-relaxed resize-y transition-colors"
                 />
               </div>
 

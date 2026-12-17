@@ -385,11 +385,11 @@ export default function AdminBlogsPage() {
                 </label>
                 <textarea
                   required
-                  rows={2}
+                  rows={3}
                   value={excerpt}
                   onChange={e => setExcerpt(e.target.value)}
                   placeholder="Brief preview displayed on the blog card..."
-                  className="w-full px-3.5 py-2.5 rounded-button bg-canvas-soft border border-border text-ink"
+                  className="w-full px-4 py-3 min-h-[84px] rounded-theme bg-canvas-soft border border-border text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
 
@@ -403,7 +403,7 @@ export default function AdminBlogsPage() {
                   value={content}
                   onChange={e => setContent(e.target.value)}
                   placeholder="Write technical print guide here. Use ### for subheadings..."
-                  className="w-full px-3.5 py-2.5 rounded-button bg-canvas-soft border border-border text-ink font-mono text-[11px]"
+                  className="w-full px-4 py-3 rounded-theme bg-canvas-soft border border-border text-ink font-mono text-[11px] leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
 

@@ -3,35 +3,9 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Package,
-  Shirt,
-  Coffee,
-  Gift,
-  Flag,
-  Briefcase,
-  FileText,
-  Tag,
-  CreditCard,
-  ShoppingBag,
-  ArrowRight,
-  ArrowUpRight,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { getCategoryIcon } from "@/lib/icons";
 import { RevealBlock, StaggerGrid, StaggerItem } from "@/components/ui/MotionPrimitives";
-
-const categoryIconMap: Record<string, React.ElementType> = {
-  Package,
-  Shirt,
-  Coffee,
-  Gift,
-  Flag,
-  Briefcase,
-  FileText,
-  Tag,
-  CreditCard,
-  ShoppingBag,
-  Box: Package,
-};
 
 export function CategoryGrid({
   initialCategories,
@@ -79,7 +53,7 @@ export function CategoryGrid({
         {featuredCategories.length > 0 && (
           <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             {featuredCategories.map((cat, idx) => {
-              const Icon = categoryIconMap[cat.iconName] || Package;
+              const Icon = getCategoryIcon(cat.iconName);
               return (
                 <StaggerItem key={cat.slug}>
                   <Link
@@ -124,7 +98,7 @@ export function CategoryGrid({
         {/* Standard Categories Grid */}
         <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
           {standardCategories.map((cat) => {
-            const Icon = categoryIconMap[cat.iconName] || Package;
+            const Icon = getCategoryIcon(cat.iconName);
             return (
               <StaggerItem key={cat.slug}>
                 <Link

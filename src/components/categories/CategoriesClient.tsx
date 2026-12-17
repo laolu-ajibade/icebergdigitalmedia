@@ -3,36 +3,11 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Package,
-  Shirt,
-  Coffee,
-  Gift,
-  Flag,
-  Briefcase,
-  FileText,
-  Tag,
-  CreditCard,
-  ShoppingBag,
-  ChevronDown,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { getCategoryIcon } from "@/lib/icons";
 import { Pagination } from "@/components/ui/Pagination";
 
 const PAGE_SIZE = 6;
-
-const categoryIconMap: Record<string, React.ElementType> = {
-  Package,
-  Shirt,
-  Coffee,
-  Gift,
-  Flag,
-  Briefcase,
-  FileText,
-  Tag,
-  CreditCard,
-  ShoppingBag,
-  Box: Package,
-};
 
 export default function CategoriesClient({
   initialCategories,
@@ -136,7 +111,7 @@ export default function CategoriesClient({
         <div className="space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {paginatedCategories.map((cat) => {
-              const Icon = categoryIconMap[cat.iconName] || Package;
+              const Icon = getCategoryIcon(cat.iconName);
               return (
                 <Link
                   key={cat.slug}

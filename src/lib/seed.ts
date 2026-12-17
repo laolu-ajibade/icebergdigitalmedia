@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "./db";
 import { Category } from "@/models/Category";
 import { Tag } from "@/models/Tag";
+import { IconToken } from "@/models/IconToken";
 import { Product } from "@/models/Product";
 import { Blog } from "@/models/Blog";
 import { Review } from "@/models/Review";
@@ -15,6 +16,19 @@ export const initialTags = [
   { name: "Packaging", slug: "packaging", order: 3 },
   { name: "Apparel", slug: "apparel", order: 4 },
   { name: "Branding", slug: "branding", order: 5 },
+];
+
+export const initialIconTokens = [
+  { label: "Package / Box", iconName: "Package", order: 1 },
+  { label: "Shirt / Apparel", iconName: "Shirt", order: 2 },
+  { label: "Coffee / Mug", iconName: "Coffee", order: 3 },
+  { label: "Gift / Souvenir", iconName: "Gift", order: 4 },
+  { label: "Flag / Banner", iconName: "Flag", order: 5 },
+  { label: "Briefcase / Stationery", iconName: "Briefcase", order: 6 },
+  { label: "FileText / Flyer", iconName: "FileText", order: 7 },
+  { label: "Tag / Sticker", iconName: "Tag", order: 8 },
+  { label: "CreditCard / ID Card", iconName: "CreditCard", order: 9 },
+  { label: "ShoppingBag / Paper Bag", iconName: "ShoppingBag", order: 10 },
 ];
 
 export const initialCategories = [
@@ -1362,6 +1376,10 @@ export async function seedDatabase() {
 
   if ((await Tag.countDocuments()) === 0) {
     await Tag.insertMany(initialTags);
+  }
+
+  if ((await IconToken.countDocuments()) === 0) {
+    await IconToken.insertMany(initialIconTokens);
   }
 
   if ((await Category.countDocuments()) === 0) {

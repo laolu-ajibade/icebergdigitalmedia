@@ -103,7 +103,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const closePopup = useCallback(() => {
+  const dismissPopup = useCallback(() => {
+    setPopup((prev) => ({ ...prev, isOpen: false, onAction: undefined }));
+  }, []);
+
+  const confirmPopup = useCallback(() => {
     setPopup((prev) => {
       const callback = prev.onAction;
       if (callback) {
@@ -116,15 +120,21 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!popup.isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closePopup();
+      if (e.key === "Escape") dismissPopup();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [popup.isOpen, closePopup]);
+  }, [popup.isOpen, dismissPopup]);
 
   return (
     <ToastContext.Provider
-      value={{ showToast, showError, showSuccess, showPopup, closePopup }}
+      value={{
+        showToast,
+        showError,
+        showSuccess,
+        showPopup,
+        closePopup: dismissPopup,
+      }}
     >
       {children}
 
@@ -202,11 +212,23 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {/* Center Modal Error / Alert Popup */}
       {popup.isOpen && (
         <div
-          className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
+          onClick={dismissPopup}
         >
-          <div className="bg-card max-w-md w-full rounded-card border border-border shadow-elevation p-6 sm:p-8 text-center space-y-4">
+          <div
+            className="relative bg-card max-w-md w-full rounded-card border border-border shadow-elevation p-6 sm:p-8 text-center space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={dismissPopup}
+              aria-label="Close modal"
+              className="absolute top-4 right-4 p-2 rounded-button text-ink-muted hover:text-ink hover:bg-canvas-soft transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
             <div
               className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto ${
                 popup.type === "error"
@@ -234,11 +256,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               </p>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex items-center gap-3">
+              {popup.onAction && (
+                <button
+                  type="button"
+                  onClick={dismissPopup}
+                  className="flex-1 py-2.5 px-5 min-h-[44px] rounded-button border border-border bg-card hover:bg-canvas-soft text-ink font-bold text-xs transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+              )}
               <button
                 type="button"
-                onClick={closePopup}
-                className="w-full py-2.5 px-5 min-h-[44px] rounded-button bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs transition-colors shadow-soft cursor-pointer"
+                onClick={confirmPopup}
+                className="flex-1 py-2.5 px-5 min-h-[44px] rounded-button bg-primary hover:bg-primary-hover text-primary-foreground font-bold text-xs transition-colors shadow-soft cursor-pointer"
               >
                 {popup.actionLabel || "Dismiss"}
               </button>

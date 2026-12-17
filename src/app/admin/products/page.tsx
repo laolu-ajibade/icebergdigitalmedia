@@ -736,7 +736,7 @@ export default function AdminProductsPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Specify material weight (GSM), finish options, and print process..."
-                  className="w-full px-3.5 py-2.5 rounded-button bg-canvas-soft border border-border text-ink"
+                  className="w-full px-4 py-3 min-h-[88px] rounded-theme bg-canvas-soft border border-border text-ink leading-relaxed resize-y focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
 
