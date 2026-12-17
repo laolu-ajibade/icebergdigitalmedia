@@ -10,6 +10,7 @@ import { getCached, setCached, invalidateCache } from "@/lib/cache";
 export const dynamic = "force-dynamic";
 
 const MAX_ICON_TOKENS = 15;
+const MAX_ICON_LABEL_LENGTH = 20;
 const ICON_TOKENS_CACHE_KEY = "icon-tokens";
 
 export async function GET() {
@@ -50,6 +51,12 @@ export async function POST(request: Request) {
     if (!label || !iconName) {
       return NextResponse.json(
         { error: "Label and icon are required" },
+        { status: 400 }
+      );
+    }
+    if (label.length > MAX_ICON_LABEL_LENGTH) {
+      return NextResponse.json(
+        { error: `Label must be ${MAX_ICON_LABEL_LENGTH} characters or fewer` },
         { status: 400 }
       );
     }
@@ -109,6 +116,12 @@ export async function PUT(request: Request) {
     if (!id || !label || !iconName) {
       return NextResponse.json(
         { error: "Icon token ID, label, and icon are required" },
+        { status: 400 }
+      );
+    }
+    if (label.length > MAX_ICON_LABEL_LENGTH) {
+      return NextResponse.json(
+        { error: `Label must be ${MAX_ICON_LABEL_LENGTH} characters or fewer` },
         { status: 400 }
       );
     }

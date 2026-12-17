@@ -262,12 +262,12 @@ export default function AdminCategoriesPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-canvas-soft border-b border-border/60 text-ink-muted uppercase tracking-wider text-[10px]">
               <tr>
-                <th className="p-4">Order</th>
-                <th className="p-4">Category</th>
-                <th className="p-4">Assigned Tags</th>
-                <th className="p-4">Icon</th>
-                <th className="p-4">Description</th>
-                <th className="p-4 text-right">Actions</th>
+                <th className="p-3 sm:p-4 whitespace-nowrap">Order</th>
+                <th className="p-3 sm:p-4">Category</th>
+                <th className="p-3 sm:p-4 whitespace-nowrap">Assigned Tags</th>
+                <th className="p-3 sm:p-4 whitespace-nowrap">Icon</th>
+                <th className="p-3 sm:p-4 hidden md:table-cell">Description</th>
+                <th className="p-3 sm:p-4 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/40 text-ink">
@@ -342,7 +342,7 @@ export default function AdminCategoriesPage() {
                       );
                     })()}
                   </td>
-                  <td className="p-4 text-ink-muted max-w-xs truncate">
+                  <td className="p-3 sm:p-4 text-ink-muted max-w-xs lg:max-w-md truncate hidden md:table-cell">
                     {cat.description}
                   </td>
                   <td className="p-4 text-right">
@@ -380,7 +380,7 @@ export default function AdminCategoriesPage() {
 
       {isModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm">
-          <div className="bg-card rounded-card border border-border max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-elevation my-8 max-h-[90vh] overflow-y-auto">
+          <div className="bg-card rounded-card border border-border max-w-lg w-full p-5 sm:p-8 space-y-4 shadow-elevation max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <h3 className="font-display font-bold text-base text-ink">
                 {editingCategory
@@ -397,12 +397,18 @@ export default function AdminCategoriesPage() {
 
             <form onSubmit={handleSaveCategory} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-ink mb-1.5">
-                  Category Name *
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block font-bold text-ink">
+                    Category Name *
+                  </label>
+                  <span className="text-[11px] font-mono text-ink-muted">
+                    {name.length}/40
+                  </span>
+                </div>
                 <input
                   type="text"
                   required
+                  maxLength={40}
                   placeholder="e.g. Brand Identity Design"
                   value={name}
                   onChange={(e) => setName(e.target.value)}

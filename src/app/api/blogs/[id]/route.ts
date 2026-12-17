@@ -61,6 +61,12 @@ export async function PUT(
     const { id } = await params;
     const raw = await request.json();
     const data = pickFields(raw, BLOG_FIELDS);
+    if (data.title !== undefined && String(data.title).trim().length > 100) {
+      return NextResponse.json(
+        { error: "Article title must be 100 characters or fewer" },
+        { status: 400 }
+      );
+    }
     await connectDB();
 
     const updated = await Blog.findOneAndUpdate(byIdOrSlug(id), data, { new: true });

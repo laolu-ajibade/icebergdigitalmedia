@@ -55,6 +55,12 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    if (String(data.title).trim().length > 100) {
+      return NextResponse.json(
+        { error: "Article title must be 100 characters or fewer" },
+        { status: 400 }
+      );
+    }
 
     await connectDB();
     const created = await Blog.create(data);

@@ -8,6 +8,7 @@ import { getCached, setCached, invalidateCache } from "@/lib/cache";
 export const dynamic = "force-dynamic";
 
 const MAX_TAGS = 15;
+const MAX_TAG_NAME_LENGTH = 20;
 const TAGS_CACHE_KEY = "tags";
 
 function toSlug(name: string): string {
@@ -49,6 +50,12 @@ export async function POST(request: Request) {
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (!name) {
       return NextResponse.json({ error: "Tag name is required" }, { status: 400 });
+    }
+    if (name.length > MAX_TAG_NAME_LENGTH) {
+      return NextResponse.json(
+        { error: `Tag name must be ${MAX_TAG_NAME_LENGTH} characters or fewer` },
+        { status: 400 }
+      );
     }
 
     const slug = toSlug(name);
@@ -106,6 +113,12 @@ export async function PUT(request: Request) {
     if (!id || !name) {
       return NextResponse.json(
         { error: "Tag ID and name are required" },
+        { status: 400 }
+      );
+    }
+    if (name.length > MAX_TAG_NAME_LENGTH) {
+      return NextResponse.json(
+        { error: `Tag name must be ${MAX_TAG_NAME_LENGTH} characters or fewer` },
         { status: 400 }
       );
     }

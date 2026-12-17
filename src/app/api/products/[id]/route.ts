@@ -61,6 +61,12 @@ export async function PUT(
     const { id } = await params;
     const raw = await request.json();
     const data = pickFields(raw, PRODUCT_FIELDS);
+    if (data.title !== undefined && String(data.title).trim().length > 50) {
+      return NextResponse.json(
+        { error: "Product title must be 50 characters or fewer" },
+        { status: 400 }
+      );
+    }
     await connectDB();
 
     const updated = await Product.findOneAndUpdate(byIdOrSlug(id), data, { new: true });

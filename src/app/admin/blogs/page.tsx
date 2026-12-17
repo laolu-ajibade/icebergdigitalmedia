@@ -326,12 +326,18 @@ export default function AdminBlogsPage() {
 
             <form onSubmit={handleSaveBlog} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-ink mb-1.5">
-                  Article Title *
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block font-bold text-ink">
+                    Article Title *
+                  </label>
+                  <span className="text-[11px] font-mono text-ink-muted">
+                    {title.length}/100
+                  </span>
+                </div>
                 <input
                   type="text"
                   required
+                  maxLength={100}
                   placeholder="e.g. Master Guide to Specialty Foil Stamping in Lagos"
                   value={title}
                   onChange={e => setTitle(e.target.value)}

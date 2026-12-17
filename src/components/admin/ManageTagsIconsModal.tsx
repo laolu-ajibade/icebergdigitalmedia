@@ -19,6 +19,7 @@ export type ManageModalTab = "tags" | "icons";
 
 const MAX_TAGS = 15;
 const MAX_ICON_TOKENS = 15;
+const MAX_LABEL_LENGTH = 20;
 
 export interface DbTag {
   _id: string;
@@ -352,10 +353,11 @@ export function ManageTagsIconsModal({
                 <div className="flex gap-2.5">
                   <input
                     type="text"
+                    maxLength={20}
                     placeholder={
                       isTagLimitReached
                         ? `Maximum of ${MAX_TAGS} tags reached`
-                        : "New tag name (e.g. Eco-Friendly)"
+                        : "New tag name (max 20 chars)"
                     }
                     disabled={isTagLimitReached}
                     value={newTagName}
@@ -400,6 +402,7 @@ export function ManageTagsIconsModal({
                           <div className="flex-1 flex items-center gap-2">
                             <input
                               type="text"
+                              maxLength={20}
                               value={editingTagName}
                               onChange={(e) =>
                                 setEditingTagName(e.target.value)
@@ -502,6 +505,7 @@ export function ManageTagsIconsModal({
                     </label>
                     <input
                       type="text"
+                      maxLength={MAX_LABEL_LENGTH}
                       placeholder="e.g. Sparkles / Luxury"
                       value={iconLabel}
                       onChange={(e) => setIconLabel(e.target.value)}

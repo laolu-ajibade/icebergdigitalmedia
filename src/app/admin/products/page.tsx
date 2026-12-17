@@ -439,12 +439,18 @@ export default function AdminProductsPage() {
             <form onSubmit={handleSaveProduct} className="space-y-5 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-ink mb-1.5">
-                    Product Title *
-                  </label>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="block font-bold text-ink">
+                      Product Title *
+                    </label>
+                    <span className="text-[11px] font-mono text-ink-muted">
+                      {title.length}/50
+                    </span>
+                  </div>
                   <input
                     type="text"
                     required
+                    maxLength={50}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Curved Edge Luxury Business Cards"

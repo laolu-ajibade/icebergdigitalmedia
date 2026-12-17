@@ -68,6 +68,12 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    if (String(data.title).trim().length > 50) {
+      return NextResponse.json(
+        { error: "Product title must be 50 characters or fewer" },
+        { status: 400 }
+      );
+    }
 
     await connectDB();
     const createdProduct = await Product.create(data);

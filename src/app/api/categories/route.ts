@@ -51,6 +51,12 @@ export async function POST(request: Request) {
     if (!updateFields.name || !updateFields.slug) {
       return NextResponse.json({ error: "Name and slug are required" }, { status: 400 });
     }
+    if (String(updateFields.name).trim().length > 40) {
+      return NextResponse.json(
+        { error: "Category name must be 40 characters or fewer" },
+        { status: 400 }
+      );
+    }
 
     let tags = Array.isArray(updateFields.tags) ? updateFields.tags : ["Print"];
     if (typeof raw.tags === "string") {
