@@ -355,7 +355,7 @@ export default function AdminSettingsPage() {
         }
         setSuccess(true);
         showSuccess(
-          "All studio settings have been saved to the database.",
+          "All studio settings have been saved.",
           "Settings Saved",
         );
         setTimeout(() => setSuccess(false), 4000);
@@ -460,7 +460,7 @@ export default function AdminSettingsPage() {
       {success && (
         <div className="p-4 rounded-theme bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center gap-2">
           <Check className="w-4 h-4 text-emerald-600" />
-          <span>Studio settings saved to database.</span>
+          <span>Studio settings saved.</span>
         </div>
       )}
 

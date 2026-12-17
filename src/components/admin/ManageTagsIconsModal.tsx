@@ -301,7 +301,7 @@ export function ManageTagsIconsModal({
               Manage Tags & Icon Tokens
             </h2>
             <p className="text-xs text-ink-muted mt-0.5">
-              Add, edit, or remove database tags and category icon tokens.
+              Add, edit, or remove tags and category icons.
             </p>
           </div>
           <button
@@ -327,7 +327,7 @@ export function ManageTagsIconsModal({
           >
             <TagIcon className="w-3.5 h-3.5" />
             <span>
-              Database Tags ({tags.length}/{MAX_TAGS})
+              Tags ({tags.length}/{MAX_TAGS})
             </span>
           </button>
           <button

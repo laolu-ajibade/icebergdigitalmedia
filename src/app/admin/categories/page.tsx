@@ -207,7 +207,7 @@ export default function AdminCategoriesPage() {
             Categories
           </h1>
           <p className="text-xs text-ink-muted mt-1 leading-relaxed">
-            Manage product categories and assign tags from the database Tag model. Categories tagged with <strong>Print</strong> appear in the navbar dropdown.
+            Manage product categories and assign tags. Categories tagged with <strong>Print</strong> appear in the navbar menu.
           </p>
         </div>
 
@@ -425,7 +425,7 @@ export default function AdminCategoriesPage() {
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <label className="block font-bold text-ink">
-                    Assign Tags (Select from Database Tags Dropdown) *
+                    Assign Tags *
                   </label>
                   <button
                     type="button"

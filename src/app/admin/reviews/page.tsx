@@ -218,7 +218,7 @@ export default function AdminReviewsPage() {
       const res = await fetch(`/api/reviews/${id}`, { method: "DELETE" });
       if (res.ok) {
         setReviews((prev) => prev.filter((r) => (r._id || r.id) !== id));
-        showSuccess("Review deleted from database.", "Deleted");
+        showSuccess("Review deleted.", "Deleted");
       } else {
         showError("Failed to delete review.", "Delete Failed");
       }
