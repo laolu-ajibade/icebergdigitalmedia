@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { UploadCloud, Trash2, AlertCircle, Loader2, Film, Star } from "lucide-react";
+import {
+  UploadCloud,
+  Trash2,
+  AlertCircle,
+  Loader2,
+  Film,
+  Star,
+} from "lucide-react";
 import { isValidVideoUrl, parseVideoUrl } from "@/lib/videoEmbed";
 
 const MAX_VIDEO_BYTES = 15 * 1024 * 1024; // 15 MB
@@ -59,7 +66,9 @@ export function R2VideoUpload({
     setUploadError(null);
 
     if (file.size > MAX_VIDEO_BYTES) {
-      setUploadError("Video exceeds the 15 MB upload limit. Compress it or paste a YouTube, Instagram, TikTok, or Vimeo link.");
+      setUploadError(
+        "Video exceeds the 15 MB upload limit. Compress it or paste a YouTube, Instagram, TikTok, or Vimeo link.",
+      );
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
@@ -67,7 +76,9 @@ export function R2VideoUpload({
     try {
       const duration = await getVideoDurationSeconds(file);
       if (duration > MAX_VIDEO_SECONDS) {
-        setUploadError(`Video is ${Math.round(duration)}s long. Direct uploads are limited to ${MAX_VIDEO_SECONDS}s (use a YouTube, Instagram, or TikTok link for longer clips).`);
+        setUploadError(
+          `Video is ${Math.round(duration)}s long. Direct uploads are limited to ${MAX_VIDEO_SECONDS}s (use a YouTube, Instagram, or TikTok link for longer clips).`,
+        );
         if (fileInputRef.current) fileInputRef.current.value = "";
         return;
       }
@@ -120,10 +131,11 @@ export function R2VideoUpload({
     <div className="space-y-2.5 text-xs">
       <div className="flex items-center justify-between gap-2">
         <label className="block font-bold text-ink">
-          Category Video (Optional)
+          Video (Optional)
         </label>
         <span className="text-[11px] text-ink-muted">
-          Max 15 MB / 60s upload, or paste YouTube / Instagram / TikTok / Vimeo link
+          Max 15 MB / 60s upload, or paste YouTube / Instagram / TikTok / Vimeo
+          link
         </span>
       </div>
 
@@ -132,7 +144,7 @@ export function R2VideoUpload({
           <input
             type="text"
             value={linkInput}
-            onChange={(e) => setLinkInput(e.target.value)}
+            onChange={e => setLinkInput(e.target.value)}
             placeholder="Paste YouTube, Instagram, TikTok, Vimeo, or MP4 URL..."
             className="flex-1 px-3.5 py-2.5 min-h-[42px] rounded-button bg-canvas-soft border border-border text-ink text-xs focus:outline-none focus:border-primary"
           />
@@ -182,9 +194,7 @@ export function R2VideoUpload({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <Film className="w-4 h-4 text-primary shrink-0" />
-              <span className="font-semibold text-ink truncate max-w-[260px]">
-                {parsed.originalUrl}
-              </span>
+              <span className="font-semibold text-ink text-xs">Video</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -192,14 +202,17 @@ export function R2VideoUpload({
                 <button
                   type="button"
                   onClick={onSetPrimary}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-button text-[11px] font-bold cursor-pointer transition-colors ${
-                    isPrimary
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-card border border-border text-ink hover:border-primary"
-                  }`}
+                  title={isPrimary ? "Primary" : "Set as Primary"}
+                  aria-label={isPrimary ? "Primary" : "Set as Primary"}
+                  className="p-1.5 transition-colors cursor-pointer"
                 >
-                  <Star className="w-3 h-3" />
-                  <span>{isPrimary ? "Primary Media" : "Set Primary"}</span>
+                  <Star
+                    className={`w-4 h-4 ${
+                      isPrimary
+                        ? "fill-primary text-primary"
+                        : "text-ink-muted hover:text-primary"
+                    }`}
+                  />
                 </button>
               )}
               <button
@@ -234,7 +247,8 @@ export function R2VideoUpload({
             </div>
           ) : (
             <p className="text-[11px] text-ink-muted">
-              External {parsed.kind} link saved. Storefront visitors will see a direct link to view this clip.
+              External {parsed.kind} link saved. Storefront visitors will see a
+              direct link to view this clip.
             </p>
           )}
         </div>

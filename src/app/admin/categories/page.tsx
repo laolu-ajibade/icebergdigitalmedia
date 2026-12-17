@@ -350,7 +350,7 @@ export default function AdminCategoriesPage() {
                       <button
                         onClick={() => openEditModal(cat)}
                         className="p-2 text-ink-muted hover:text-primary hover:bg-canvas-soft rounded-button transition-colors cursor-pointer"
-                        title="Edit Category"
+                        title="Edit"
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
@@ -384,7 +384,7 @@ export default function AdminCategoriesPage() {
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <h3 className="font-display font-bold text-base text-ink">
                 {editingCategory
-                  ? `Edit Category: ${editingCategory.name}`
+                  ? `Edit: ${editingCategory.name}`
                   : "Create New Category"}
               </h3>
               <button

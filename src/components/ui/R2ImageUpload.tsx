@@ -2,7 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import Image from "next/image";
-import { UploadCloud, Trash2, AlertCircle, Loader2 } from "lucide-react";
+import { UploadCloud, Trash2, AlertCircle, Loader2, Star } from "lucide-react";
 
 export function isValidImageSrc(src?: string): boolean {
   if (!src) return false;
@@ -320,16 +320,22 @@ export function R2MultiImageUpload({
               />
               {showPrimaryBadge &&
                 (idx === 0 ? (
-                  <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-primary text-primary-foreground text-[9px] font-bold">
-                    Primary
+                  <span
+                    title="Primary"
+                    aria-label="Primary"
+                    className="absolute top-1.5 left-1.5 p-1 text-primary drop-shadow"
+                  >
+                    <Star className="w-4 h-4 fill-current" />
                   </span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => handleSetPrimary(idx)}
-                    className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-ink/80 text-white text-[9px] font-semibold cursor-pointer"
+                    title="Set as Primary"
+                    aria-label="Set as Primary"
+                    className="absolute top-1.5 left-1.5 p-1 text-white/85 hover:text-primary drop-shadow transition-colors cursor-pointer"
                   >
-                    Set Primary
+                    <Star className="w-4 h-4" />
                   </button>
                 ))}
               <button
